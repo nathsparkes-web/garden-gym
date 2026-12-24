@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Garden Gym</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f2f0eb;--card:#faf9f6;--ink:#161616;--mute:#8b877f;--line:#dcd7cd;--accent:#b4532f}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+
+/* ---------- viewer ---------- */
+#viewer{position:relative;height:100vh;min-height:600px;overflow:hidden;background:#c9d2d6}
+#c{display:block;width:100%;height:100%;cursor:grab;outline:none}
+#c:active{cursor:grabbing}
+.vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(0,0,0,.22) 100%)}
+.brand{position:absolute;top:30px;left:36px;color:#fff;pointer-events:none;text-shadow:0 1px 12px rgba(0,0,0,.25)}
+.brand h1{font-weight:500;font-size:13px;letter-spacing:.32em;text-transform:uppercase}
+.brand p{margin-top:8px;font-size:11px;letter-spacing:.14em;opacity:.82}
+.hint{position:absolute;top:34px;right:36px;color:#fff;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;opacity:.75;pointer-events:none;text-shadow:0 1px 10px rgba(0,0,0,.3)}
+.bar{position:absolute;left:0;right:0;bottom:26px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:0 24px;pointer-events:none}
+.seg{display:flex;gap:2px;padding:4px;border-radius:999px;background:rgba(250,249,246,.72);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);box-shadow:0 6px 30px rgba(0,0,0,.12);pointer-events:auto}
+.seg button{all:unset;cursor:pointer;font-size:10.5px;font-weight:500;letter-spacing:.13em;text-transform:uppercase;padding:9px 14px;border-radius:999px;color:#2a2a2a;transition:background .25s,color .25s;white-space:nowrap}
+.seg button:hover{background:rgba(0,0,0,.06)}
+.seg button.on{background:#161616;color:#fff}
+.scroll{position:absolute;left:36px;bottom:34px;color:#fff;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;opacity:.8;text-shadow:0 1px 10px rgba(0,0,0,.3)}
+.loader{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:var(--paper);color:var(--mute);font-size:11px;letter-spacing:.3em;text-transform:uppercase;transition:opacity .8s;z-index:5}
+.loader.gone{opacity:0;pointer-events:none}
+
+/* ---------- drawings ---------- */
+main{max-width:1440px;margin:0 auto;padding:110px 48px 80px}
+.sec-h{display:flex;align-items:baseline;gap:18px;border-bottom:1px solid var(--ink);padding-bottom:14px;margin-bottom:28px}
+.sec-h .n{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--mute)}
+.sec-h h2{font-weight:500;font-size:13px;letter-spacing:.3em;text-transform:uppercase}
+.sec-h .m{margin-left:auto;font-size:11px;letter-spacing:.12em;color:var(--mute);text-transform:uppercase}
+.sheet{background:var(--card);border:1px solid var(--line);padding:28px}
+.plan-wrap{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:36px;align-items:start}
+.schedule h3,.cap{font-size:10.5px;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:var(--mute)}
+.schedule h3{margin-bottom:14px}
+.schedule ol{list-style:none}
+.schedule li{display:grid;grid-template-columns:28px 1fr;gap:2px 8px;padding:10px 0;border-top:1px solid var(--line);font-size:12.5px}
+.schedule li .k{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--mute);grid-row:span 2;padding-top:1px}
+.schedule li .d{color:var(--mute);font-size:11.5px}
+.schedule .lane{display:flex;gap:10px;align-items:center;margin-top:18px;padding-top:14px;border-top:1px solid var(--line);font-size:11.5px;color:var(--mute)}
+.schedule .sw{width:26px;height:14px;flex:none;border:1px solid var(--accent);background:repeating-linear-gradient(45deg,var(--accent) 0 1px,transparent 1px 6px)}
+.schedule .sw.g{border-color:#9a958c;background:repeating-linear-gradient(45deg,#9a958c 0 1px,transparent 1px 6px)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:28px}
+.cap{display:flex;justify-content:space-between;margin-bottom:18px}
+.cap span:last-child{font-family:'IBM Plex Mono',monospace;letter-spacing:.05em}
+svg.dwg{width:100%;height:auto;display:block}
+#sect svg{max-width:980px;margin:0 auto}
+.block{margin-top:110px}
+footer{max-width:1440px;margin:0 auto;padding:30px 48px 60px;display:flex;justify-content:space-between;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);border-top:1px solid var(--line)}
+
+/* svg drawing styles (stroke widths stay crisp at any scale) */
+svg.dwg *{vector-effect:non-scaling-stroke}
+.w-poche{fill:#1c1c1c}
+.o{fill:none;stroke:#161616;stroke-width:1.1}
+.o2{fill:none;stroke:#161616;stroke-width:1.8}
+.f{fill:#fff;stroke:#161616;stroke-width:1}
+.thin{fill:none;stroke:#161616;stroke-width:.6}
+.faint{fill:none;stroke:#b7b2a8;stroke-width:.5}
+.beyond{fill:none;stroke:#8f8a81;stroke-width:.8}
+.glass{fill:#e4e9ea;stroke:#161616;stroke-width:.7}
+.frame{fill:#161616}
+.dash{fill:none;stroke:#161616;stroke-width:.8;stroke-dasharray:5 4}
+.dl{stroke:#161616;stroke-width:.6}
+.dt{stroke:#161616;stroke-width:1.4}
+.de{stroke:#a39e94;stroke-width:.5}
+.dtx{font-family:'IBM Plex Mono',monospace;font-size:calc(96px * var(--k,1));fill:#161616}
+.lbl{font-family:Inter,sans-serif;font-size:calc(92px * var(--k,1));font-weight:500;letter-spacing:12px;fill:#161616}
+.lbl-s{font-family:Inter,sans-serif;font-size:calc(74px * var(--k,1));font-weight:500;letter-spacing:calc(8px * var(--k,1));fill:#5c5952}
+.tag circle{fill:#161616}
+.tag text{font-family:'IBM Plex Mono',monospace;font-size:78px;fill:#fff;font-weight:500}
+.acc{stroke:var(--accent);fill:none;stroke-width:2.2}
+.acc-t{fill:var(--accent);font-family:'IBM Plex Mono',monospace;font-size:calc(84px * var(--k,1))}
+.ground{stroke:#161616;stroke-width:2.4}
+.earth{fill:url(#earth)}
+@media (max-width:1000px){.plan-wrap,.grid2{grid-template-columns:1fr}main{padding:80px 20px}}
+
+#stage{position:absolute;inset:0;background:#c9d2d6}
+#stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s ease}
+#stage img.show{opacity:1}
+.views{position:absolute;left:28px;bottom:28px;padding:10px;border-radius:16px;background:rgba(250,249,246,.72);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);box-shadow:0 6px 30px rgba(0,0,0,.12);display:flex;flex-direction:column;gap:1px;min-width:210px}
+.views button{all:unset;cursor:pointer;display:flex;gap:12px;align-items:baseline;padding:7px 12px;border-radius:9px;font-size:10.5px;font-weight:500;letter-spacing:.13em;text-transform:uppercase;color:#2a2a2a;transition:background .2s,color .2s}
+.views button i{font-style:normal;font-family:'IBM Plex Mono',monospace;font-size:10px;color:#9a968e;letter-spacing:0}
+.views button:hover{background:rgba(0,0,0,.06)}
+.views button.on{background:#161616;color:#fff}.views button.on i{color:#8f8b84}
+.toggles{position:absolute;right:28px;bottom:28px;display:flex;gap:10px}
+.keys{position:absolute;top:34px;right:36px;color:#fff;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;opacity:.8;text-shadow:0 1px 10px rgba(0,0,0,.3)}
+.scroll{left:auto;right:36px;bottom:auto;top:58px}
+main{padding-top:90px}
+@media (max-width:900px){.views{min-width:0;left:12px;right:12px;bottom:84px;flex-direction:row;flex-wrap:wrap}.toggles{right:12px;bottom:16px}}
+</style>
+</head>
+<body>
+<section id="viewer">
+  <div id="stage"><img id="imA" alt=""><img id="imB" alt=""></div>
+  <div class="vignette"></div>
+  <div class="brand"><h1>Garden Gym</h1><p class="mono">Okopod · Yakisugi · 7384 × 4394</p></div>
+  <div class="keys">← → to step through views</div>
+  <a class="scroll" href="#drawings">Plan ↓</a>
+  <nav class="views" id="views"></nav>
+  <div class="toggles">
+    <div class="seg" id="tod"><button data-m="day" class="on">Day</button><button data-m="dusk">Dusk</button></div>
+    <div class="seg" id="ltemp"><button data-l="warm">Warm</button><button data-l="cool" class="on">Cool</button></div>
+  </div>
+</section>
+
+<main id="drawings">
+  <div class="sec-h"><span class="n">01</span><h2>Plan</h2><span class="m">Internal 7062 × 4072 · ceiling 2400</span></div>
+  <div class="sheet plan-wrap">
+    <div id="plan"></div>
+    <aside class="schedule"><h3>Schedule</h3><ol id="sched"></ol>
+      <div class="lane"><span class="sw"></span>Throw lane: keep clear of equipment</div>
+    </aside>
+  </div>
+</main>
+<footer><span>Garden Gym</span><span>All dimensions in mm</span></footer>
+
+<script>
+/* pre-rendered views: key = view|mode|light */
+const IMG=/*IMAGES*/;
+const VIEWS=[['exterior','Exterior'],['northwest','North-west'],['front','Front'],['doors','Through the doors'],['inside','Inside'],['ellip','Elliptical & mirror'],['garden','Towards garden'],['bars','Wall bars'],['darts','Darts & fridge'],['cutaway','Cutaway'],['plan','Plan']];
+const state={view:'exterior',mode:'day',light:'cool'};
+const A=document.getElementById('imA'),B=document.getElementById('imB');let front=A;
+function show(){
+  const src=IMG[`${state.view}|${state.mode}|${state.light}`];if(!src)return;
+  const back=front===A?B:A;
+  back.onload=()=>{back.classList.add('show');front.classList.remove('show');front=back};
+  back.src=src;
+}
+const nav=document.getElementById('views');
+nav.innerHTML=VIEWS.map(([k,n],i)=>`<button data-v="${k}"><i>${String(i+1).padStart(2,'0')}</i>${n}</button>`).join('');
+function mark(){
+  nav.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===state.view));
+  document.querySelectorAll('#tod button').forEach(b=>b.classList.toggle('on',b.dataset.m===state.mode));
+  document.querySelectorAll('#ltemp button').forEach(b=>b.classList.toggle('on',b.dataset.l===state.light));
+}
+function set(k,v){state[k]=v;mark();show()}
+nav.addEventListener('click',e=>{const b=e.target.closest('button');if(b)set('view',b.dataset.v)});
+document.getElementById('tod').addEventListener('click',e=>{const b=e.target.closest('button');if(b)set('mode',b.dataset.m)});
+document.getElementById('ltemp').addEventListener('click',e=>{const b=e.target.closest('button');if(b)set('light',b.dataset.l)});
+addEventListener('keydown',e=>{
+  if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
+  const i=VIEWS.findIndex(v=>v[0]===state.view),n=VIEWS.length;
+  set('view',VIEWS[(i+(e.key==='ArrowRight'?1:n-1))%n][0]);
+});
+mark();show();
+/* warm the browser cache so switching is instant */
+setTimeout(()=>{const keys=Object.keys(IMG);let i=0;(function next(){if(i>=keys.length)return;const im=new Image();im.onload=im.onerror=()=>setTimeout(next,30);im.src=IMG[keys[i++]]})()},600);
+
+/* ---------------- plan drawing ---------------- */
+const IW=7.062, ID=4.072, T=0.161, EW=IW+2*T, ED=ID+2*T, IH=2.4;
+const HF=2.8, HB=2.7;                  // external height front / back
+const hx=IW/2, hz=ID/2, ex=EW/2, ez=ED/2;
+const DW=1.836, PW=0.9, GL=DW+2*PW, HEAD=2.2;    // glazing
+const SW=1.18, SH=0.4, SILL=1.8;                 // slot window, south wall
+const OCHE=2.37;
+const LAY={
+  rower:{x:-2.751,z:-0.886},
+  bike:{x:-1.35,z:-1.211},
+  ellip:{x:2.856,z:-0.911,l:1.75,w:0.65},
+  bench:{x:0.75,z:-0.90},
+  bowflex:[{x:0.30,z:-1.886},{x:0.78,z:-1.886}],
+  tree:{x:1.35,z:-1.68},
+  mirror:{zf:-0.70,y0:0.3,h:1.8},
+  bars:{z:1.0,w:0.7,h:2.3},
+  mats:{x:-2.1,z:1.82},
+  dart:{z:1.136,y:1.73},
+  fridge:{x:3.26,z:1.78,w:0.48,d:0.5,h:0.84},
+};
+
+
+const mm=v=>+(v*1000).toFixed(1);
+const PX=x=>mm(x+hx), PY=z=>mm(z+hz);           // plan: origin = inside back-left corner
+const t=mm(T),iw=mm(IW),id=mm(ID);
+function dimH(x1,x2,y,txt,ext){let s=`<line class="dl" x1="${x1}" y1="${y}" x2="${x2}" y2="${y}"/>`;for(const x of[x1,x2]){s+=`<line class="dt" x1="${x-38}" y1="${y+38}" x2="${x+38}" y2="${y-38}"/>`;if(ext!=null)s+=`<line class="de" x1="${x}" y1="${ext}" x2="${x}" y2="${y+(y>ext?70:-70)}"/>`}return s+`<text class="dtx" x="${(x1+x2)/2}" y="${y-45}" text-anchor="middle">${txt}</text>`}
+function dimV(y1,y2,x,txt,ext){let s=`<line class="dl" x1="${x}" y1="${y1}" x2="${x}" y2="${y2}"/>`;for(const y of[y1,y2]){s+=`<line class="dt" x1="${x-38}" y1="${y+38}" x2="${x+38}" y2="${y-38}"/>`;if(ext!=null)s+=`<line class="de" x1="${ext}" y1="${y}" x2="${x+(x>ext?70:-70)}" y2="${y}"/>`}const my=(y1+y2)/2;return s+`<text class="dtx" x="${x-45}" y="${my}" text-anchor="middle" transform="rotate(-90 ${x-45} ${my})">${txt}</text>`}
+const tag=(n,x,y)=>`<g class="tag"><circle cx="${x}" cy="${y}" r="92"/><text x="${x}" y="${y+27}" text-anchor="middle">${n}</text></g>`;
+const defs=`<defs>
+<pattern id="hatchA" width="70" height="70" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="70" stroke="#b4532f" stroke-width="7"/></pattern>
+<pattern id="hatchG" width="70" height="70" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="70" stroke="#a39e94" stroke-width="6"/></pattern>
+<pattern id="insul" width="120" height="120" patternUnits="userSpaceOnUse"><path d="M0 60 Q30 0 60 60 T120 60" fill="none" stroke="#8f8a81" stroke-width="5"/></pattern>
+<pattern id="earth" width="90" height="90" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="90" stroke="#161616" stroke-width="5"/></pattern>
+</defs>`;
+
+function planSVG(){
+  const ox=-t,oy=-t,EWm=mm(EW),EDm=mm(ED);
+  const gl0=mm(hx-GL/2),gl1=mm(hx+GL/2),d0=mm(hx-DW/2),d1=mm(hx+DW/2);
+  const sw0=PY(-SW/2),sw1=PY(SW/2);
+  let s=`<svg class="dwg" style="--k:1.3" viewBox="-1500 -1500 10100 7500">${defs}`;
+  // throw lane + run-off (under everything)
+  const lz=PY(LAY.dart.z),oc=PX(hx-OCHE);
+  s+=`<rect x="${oc-600}" y="${lz-400}" width="${iw-oc+600}" height="800" fill="url(#hatchA)" opacity=".55"/>`;
+  // walls
+  s+=`<path class="w-poche" fill-rule="evenodd" d="M${ox} ${oy}h${EWm}v${EDm}h${-EWm}z M0 0v${id}h${iw}v${-id}z"/>`;
+  s+=`<rect x="${gl0}" y="${id-2}" width="${gl1-gl0}" height="${t+4}" fill="#faf9f6"/>`;
+  s+=`<line class="dash" x1="${iw+40}" y1="${sw0}" x2="${iw+40}" y2="${sw1}" stroke="#fff"/><line x1="${iw+t-40}" y1="${sw0}" x2="${iw+t-40}" y2="${sw1}" stroke="#fff" stroke-width="1" stroke-dasharray="5 4"/>`;
+  s+=`<rect x="${iw}" y="${sw0}" width="${t}" height="${sw1-sw0}" fill="none" stroke="#fff" stroke-width=".8" stroke-dasharray="5 4"/>`;
+  // glazing
+  const gy=id+t*.55;
+  s+=`<line class="thin" x1="${gl0}" y1="${gy-12}" x2="${gl1}" y2="${gy-12}"/><line class="thin" x1="${gl0}" y1="${gy+12}" x2="${gl1}" y2="${gy+12}"/>`;
+  for(const x of[gl0,d0,d1,gl1])s+=`<rect class="frame" x="${x-35}" y="${gy-38}" width="70" height="76"/>`;
+  for(const i of[1,2])s+=`<rect class="frame" x="${d0+i*mm(DW/3)-25}" y="${gy-38}" width="50" height="76"/>`;
+  const lw=mm(DW/3),hz2=lw*.5,vz=lw*.866;
+  s+=`<polyline class="dash" points="${d0},${gy+40} ${d0+hz2},${gy+40+vz} ${d0+2*hz2},${gy+40} ${d0+3*hz2},${gy+40+vz}"/>`;
+  // equipment
+  const R1=LAY.rower,rx=PX(R1.x),ry0=PY(R1.z-1.05),ry1=PY(R1.z+1.06);
+  s+=`<rect class="f" x="${rx-300}" y="${ry0}" width="600" height="${ry1-ry0}" rx="30"/><circle class="o" cx="${rx}" cy="${PY(R1.z+.8)}" r="260"/><line class="thin" x1="${rx-80}" y1="${ry0+40}" x2="${rx-80}" y2="${PY(R1.z+.5)}"/><line class="thin" x1="${rx+80}" y1="${ry0+40}" x2="${rx+80}" y2="${PY(R1.z+.5)}"/><rect class="o" x="${rx-160}" y="${PY(R1.z-.335)}" width="320" height="270" rx="30"/>`;
+  s+=tag('01',rx,ry0+430);
+  const B=LAY.bike,bx=PX(B.x),by0=PY(B.z-.675),by1=PY(B.z+.675);
+  s+=`<rect class="f" x="${bx-300}" y="${by0}" width="600" height="${by1-by0}" rx="40"/><line class="o" x1="${bx}" y1="${by0+60}" x2="${bx}" y2="${by1-60}"/><line class="o2" x1="${bx-250}" y1="${PY(B.z+.27)}" x2="${bx+250}" y2="${PY(B.z+.27)}"/><rect class="frame" x="${bx-280}" y="${PY(B.z+.36)}" width="560" height="40"/><rect class="o" x="${bx-85}" y="${PY(B.z-.47)}" width="170" height="280" rx="60"/>`;
+  s+=tag('02',bx,by0+260);
+  const El=LAY.ellip,exx=PX(El.x),ey0=PY(El.z-El.l/2),ey1=PY(El.z+El.l/2),ew=mm(El.w);
+  s+=`<rect class="f" x="${exx-ew/2}" y="${ey0}" width="${ew}" height="${ey1-ey0}" rx="50"/><rect class="o" x="${exx-170}" y="${PY(El.z+.36)}" width="340" height="440" rx="110"/><rect class="o" x="${exx-215}" y="${PY(El.z-.7)}" width="150" height="380" rx="20"/><rect class="o" x="${exx+65}" y="${PY(El.z-.5)}" width="150" height="380" rx="20"/><line class="o2" x1="${exx-180}" y1="${PY(El.z+.42)}" x2="${exx+180}" y2="${PY(El.z+.42)}"/>`;
+  s+=tag('03',exx,ey0+320);
+  const Bn=LAY.bench,nx=PX(Bn.x),nb=PY(Bn.z);
+  s+=`<rect class="f" x="${nx-640}" y="${nb-150}" width="1280" height="300" rx="30"/><line class="o" x1="${nx+230}" y1="${nb-150}" x2="${nx+230}" y2="${nb+150}"/>`;
+  s+=tag('04',nx-200,nb);
+  for(const p of LAY.bowflex){const x=PX(p.x),y=PY(p.z);s+=`<rect class="f" x="${x-215}" y="${y-105}" width="430" height="210" rx="30"/>`;for(let i=0;i<4;i++)s+=`<line class="thin" x1="${x-170+i*25}" y1="${y-90}" x2="${x-170+i*25}" y2="${y+90}"/><line class="thin" x1="${x+95+i*25}" y1="${y-90}" x2="${x+95+i*25}" y2="${y+90}"/>`}
+  s+=tag('05',(PX(LAY.bowflex[0].x)+PX(LAY.bowflex[1].x))/2,PY(-1.886)+290);
+  const Tr=LAY.tree;s+=`<circle class="f" cx="${PX(Tr.x)}" cy="${PY(Tr.z)}" r="240"/><rect class="o" x="${PX(Tr.x)-150}" y="${PY(Tr.z)-210}" width="300" height="420"/>`;
+  s+=tag('06',PX(Tr.x)+340,PY(Tr.z)+160);
+  const Mi=LAY.mirror;s+=`<rect fill="#161616" x="${iw-22}" y="60" width="22" height="${PY(Mi.zf)-60}"/>`;
+  s+=tag('07',iw-180,PY(Mi.zf)+170);
+  const Wb=LAY.bars,wz0=PY(Wb.z-Wb.w/2),wz1=PY(Wb.z+Wb.w/2);
+  s+=`<rect class="f" x="0" y="${wz0}" width="110" height="${wz1-wz0}"/><rect class="dash" x="110" y="${PY(Wb.z-.46)}" width="560" height="920"/><line class="o2" x1="110" y1="${PY(Wb.z-.3)}" x2="620" y2="${PY(Wb.z-.3)}"/><line class="o2" x1="110" y1="${PY(Wb.z+.3)}" x2="620" y2="${PY(Wb.z+.3)}"/>`;
+  s+=tag('08',800,PY(Wb.z));
+  const Mt=LAY.mats;s+=`<circle class="f" cx="${PX(Mt.x)}" cy="${PY(Mt.z)}" r="190"/>`;for(const[a,b]of[[-65,-50],[70,-40],[-20,75],[60,70]])s+=`<circle class="thin" cx="${PX(Mt.x)+a}" cy="${PY(Mt.z)+b}" r="56"/>`;
+  s+=tag('09',PX(Mt.x)+330,PY(Mt.z)-60);
+  s+=`<rect fill="#161616" x="${iw-40}" y="${lz-226}" width="40" height="452"/>`;
+  s+=tag('10',iw-260,lz-560);
+  s+=`<line class="acc" x1="${oc}" y1="${lz-300}" x2="${oc}" y2="${lz+300}" style="stroke-width:3"/><text class="acc-t" x="${oc}" y="${lz+410}" text-anchor="middle">OCHE</text>`;
+  s+=`<line class="dl" x1="${oc}" y1="${lz-150}" x2="${iw-40}" y2="${lz-150}" style="stroke:#b4532f"/><text class="acc-t" x="${(oc+iw)/2}" y="${lz-200}" text-anchor="middle">${mm(OCHE)}</text>`;
+  const Fr=LAY.fridge,fx0=PX(Fr.x-Fr.d/2),fz0=PY(Fr.z-Fr.w/2);
+  s+=`<rect class="f" x="${fx0}" y="${fz0}" width="${mm(Fr.d)}" height="${mm(Fr.w)}"/><line class="thin" x1="${fx0}" y1="${fz0}" x2="${fx0+mm(Fr.d)}" y2="${fz0+mm(Fr.w)}"/><line class="thin" x1="${fx0+mm(Fr.d)}" y1="${fz0}" x2="${fx0}" y2="${fz0+mm(Fr.w)}"/>`;
+  s+=tag('11',fx0-170,fz0+240);
+  // dims
+  s+=dimH(ox,ox+EWm,-t-850,mm(EW),-t);
+  s+=dimH(0,iw,-t-380,iw,0);
+  const chain=[0,gl0,d0,d1,gl1,iw];
+  for(let i=0;i<5;i++)s+=dimH(chain[i],chain[i+1],id+t+380,Math.round(chain[i+1]-chain[i]),id+t);
+  s+=dimV(oy,oy+EDm,-t-850,mm(ED),-t);
+  s+=dimV(0,id,-t-380,id,0);
+  s+=dimV(0,sw0,iw+t+380,Math.round(sw0),iw+t);s+=dimV(sw0,sw1,iw+t+380,mm(SW),iw+t);s+=dimV(sw1,id,iw+t+380,Math.round(id-sw1),iw+t);
+  // context labels, north arrow, scale
+  s+=`<text class="lbl-s" x="${iw*.2}" y="${-t-1050}" text-anchor="middle">EAST · FERNS</text>`;
+  s+=`<text class="lbl-s" x="${iw*.2}" y="${id+t+1000}" text-anchor="middle">WEST · GARDEN · PATH</text>`;
+  s+=`<text class="lbl-s" x="${iw+t+700}" y="${PY(0)}" text-anchor="middle" transform="rotate(90 ${iw+t+700} ${PY(0)})">SLOT WINDOW ABOVE · SILL 1800</text>`;
+  const nx0=-t-850,ny=id+t+650;
+  s+=`<g transform="translate(${nx0} ${ny})"><circle r="210" fill="none" stroke="#161616" stroke-width="1"/><path d="M-170 0 L120 -70 L80 0 L120 70 Z" fill="#161616"/><text class="lbl" x="-340" y="32" text-anchor="middle" style="letter-spacing:0">N</text></g>`;
+  const sbx=iw-2000,sby=id+t+1000;
+  s+=`<g transform="translate(${sbx} ${sby})"><rect width="1000" height="50" fill="#161616"/><rect x="1000" width="1000" height="50" fill="none" stroke="#161616" stroke-width="1"/><text class="dtx" x="0" y="-40" text-anchor="middle">0</text><text class="dtx" x="1000" y="-40" text-anchor="middle">1</text><text class="dtx" x="2000" y="-40" text-anchor="middle">2 m</text></g>`;
+  return s+'</svg>';
+}
+
+document.getElementById('plan').innerHTML=planSVG();
+const SCHED=[['01','Water rower','Walnut · 2110 × 560'],['02','Exercise bike','Peloton Bike · 1350 × 600'],['03','Elliptical','NordicTrack-style · 1750 × 650'],['04','Adjustable bench','Brown leather · 1280 × 300 · across the room'],['05','Adjustable dumbbells','Bowflex SelectTech 552i · pair'],['06','Dumbbell tree','Peloton dumbbells'],['07','Mirror','1340 × 1800 · south wall, back right'],['08','Wall bars','NalaMoves Combo · 2300 × 700 · white'],['09','Yoga mats','Upright in basket'],['10','Dartboard','South wall · centre 1730 high'],['11','Mini fridge','Glass door · waters & beers']];
+document.getElementById('sched').innerHTML=SCHED.map(([k,a,b])=>`<li><span class="k">${k}</span><span>${a}</span><span class="d">${b}</span></li>`).join('');
+</script>
+</body>
+</html>
