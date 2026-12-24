@@ -252,13 +252,13 @@ function makeStone(){
   return tex(c);
 }
 function makeWalnut(){
-  const[c,g]=cvs(512,512);g.fillStyle='#4b2e1c';g.fillRect(0,0,512,512);
-  for(let i=0;i<220;i++){
-    let y=R(0,512);const l=R(.04,.16),dark=rnd()<.5;
-    g.strokeStyle=dark?`rgba(25,12,5,${l*2})`:`rgba(150,95,60,${l})`;g.lineWidth=R(.6,3);
-    g.beginPath();g.moveTo(0,y);for(let x=0;x<=512;x+=32){y+=R(-2,2);g.lineTo(x,y)}g.stroke();
-  }
-  return tex(c,2,1);
+  const W=1024,H=256,[c,g]=cvs(W,H);
+  const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#5a3822');bg.addColorStop(.5,'#4a2d1b');bg.addColorStop(1,'#573620');g.fillStyle=bg;g.fillRect(0,0,W,H);
+  for(let i=0;i<340;i++){let y=R(0,H);const a=R(.03,.14),dark=rnd()<.55;
+    g.strokeStyle=dark?`rgba(28,14,6,${a*1.6})`:`rgba(150,98,62,${a})`;g.lineWidth=R(.5,2.4);
+    g.beginPath();g.moveTo(0,y);for(let x=0;x<=W;x+=24){y+=Math.sin(x/90+i)*.35+R(-.5,.5);g.lineTo(x,y)}g.stroke()}
+  for(let i=0;i<14;i++){const x=R(0,W),y=R(0,H),rx=R(40,140),ry=R(6,16);g.strokeStyle='rgba(30,15,6,.18)';g.lineWidth=1.2;for(let k=1;k<5;k++){g.beginPath();g.ellipse(x,y,rx*k/4,ry*k/4,0,0,7);g.stroke()}}
+  const t=tex(c,1.2,1);return t;
 }
 function makeWeave(){
   const[c,g]=cvs(256,256);const n=16,s=256/n;
@@ -324,7 +324,7 @@ const M={
   chrome:new THREE.MeshStandardMaterial({color:0xd5d8da,roughness:.16,metalness:1,envMapIntensity:.7}),
   silver:new THREE.MeshStandardMaterial({color:0xa7abae,roughness:.32,metalness:1,envMapIntensity:.6}),
   screen:new THREE.MeshPhysicalMaterial({color:0x020203,roughness:.12,metalness:0,clearcoat:1,clearcoatRoughness:.05,envMapIntensity:.35}),
-  walnut:new THREE.MeshStandardMaterial({map:makeWalnut(),roughness:.48,envMapIntensity:.45}),
+  walnut:new THREE.MeshPhysicalMaterial({map:makeWalnut(),roughness:.42,clearcoat:.35,clearcoatRoughness:.35,envMapIntensity:.5}),
   leather:new THREE.MeshStandardMaterial({color:0x6c3f24,roughness:.52,envMapIntensity:.45,bumpMap:tex(makeNoise(256,'#888',['#777','#999','#6a6a6a'],5000,[1,2]),4,4,false),bumpScale:.4}),
   whiteWood:new THREE.MeshStandardMaterial({color:0xf2efe8,roughness:.55,envMapIntensity:.35}),
   brass:new THREE.MeshStandardMaterial({color:0xb48f57,roughness:.3,metalness:1,envMapIntensity:.7}),
@@ -458,29 +458,33 @@ const bounce=[];for(const x of[-1.9,1.9]){const b=new THREE.PointLight(0xffffff,
 /* =====================================================================
    EQUIPMENT  (each built facing +z / the garden, base at y = 0)
    ===================================================================== */
-function makeRower(){
-  const g=new THREE.Group(),W=M.walnut;
-  g.add(cyl(.26,.26,.2,M.acrylic,64,0,.13,.8));
-  g.add(cyl(.245,.245,.1,M.water,64,0,.08,.8));
-  g.add(cyl(.075,.075,.02,M.black,32,0,.24,.8));
-  g.add(box(.6,.035,.09,W,0,.0175,1.0));g.add(box(.6,.035,.09,W,0,.0175,.6));
-  for(const s of[-1,1]){
-    g.add(box(.08,.035,.5,W,s*.24,.0175,.8));
-    g.add(beam(V(s*.2,.03,.66),V(s*.2,.62,.5),.032,.12,W));
-    g.add(box(.045,.07,1.52,W,s*.08,.3,-.25));
-    g.add(box(.03,.006,1.5,M.silver,s*.08,.338,-.25));
-    g.add(cylZ(.02,.3,M.rubber,s*.26,.33,.47,16));
-  }
-  g.add(box(.44,.05,.11,W,0,.62,.5));
-  g.add(box(.36,.06,.1,W,0,.3,.52));
-  {const mo=rbox(.15,.1,.04,.01,M.screen,0,.7,.49);mo.rotation.x=.35;g.add(mo)}
-  g.add(cylX(.017,.52,M.black,0,.55,.42));
-  for(const s of[-1,1])g.add(cylX(.021,.12,M.rubber,s*.2,.55,.42));
-  const fb=box(.42,.022,.3,W,0,.3,.36);fb.rotation.x=-.85;g.add(fb);
-  for(const s of[-1,1]){const p=rbox(.14,.012,.26,.005,M.rubber,s*.1,.312,.37);p.rotation.x=-.85;g.add(p)}
-  g.add(box(.44,.28,.075,W,0,.14,-1.0));
-  g.add(rbox(.32,.055,.27,.025,M.satin,0,.37,-.2));
-  g.add(box(.2,.03,.18,M.black,0,.33,-.2));
+function makeRower(){            // walnut water rower: rounded twin rails, clear tank with paddles, slim monitor post
+  const g=new THREE.Group(),W=M.walnut,AL=new THREE.MeshStandardMaterial({color:0x8c9094,roughness:.35,metalness:.9,envMapIntensity:.5});
+  // tank
+  g.add(cyl(.255,.255,.2,M.acrylic,72,0,.13,.8));
+  g.add(cyl(.242,.242,.1,M.water,72,0,.08,.8));
+  for(let i=0;i<4;i++){const b=box(.42,.07,.012,new THREE.MeshStandardMaterial({color:0x1c2a2e,roughness:.4}),0,.1,.8);b.rotation.y=i*Math.PI/4;g.add(b)}
+  {const rim=new THREE.Mesh(new THREE.TorusGeometry(.255,.012,10,72),M.black);rim.rotation.x=Math.PI/2;rim.position.set(0,.232,.8);g.add(rim)}
+  g.add(cyl(.08,.08,.025,M.black,48,0,.245,.8));g.add(cyl(.03,.03,.03,AL,24,0,.26,.8));
+  // base: crossed walnut feet under the tank
+  {const a=rbox(.64,.045,.09,.015,W,0,.023,.8);a.rotation.y=.62;g.add(a);const b2=rbox(.64,.045,.09,.015,W,0,.023,.8);b2.rotation.y=-.62;g.add(b2)}
+  // front frame: two walnut uprights leaning back to a slim head carrying the monitor
+  for(const sx of[-1,1]){g.add(rbeam(V(sx*.2,.04,.66),V(sx*.17,.62,.5),.026,.095,.012,W));for(const z of[.62])g.add(cylX(.018,.02,M.rubber,sx*.21,.04,z))}
+  g.add(rbox(.42,.042,.09,.018,W,0,.625,.5));
+  g.add(rbox(.24,.05,.06,.018,W,0,.3,.57));
+  {const post=rbeam(V(0,.64,.5),V(0,.8,.46),.03,.03,.01,M.black);g.add(post);const mo=rbox(.17,.11,.035,.012,M.black,0,.84,.45);mo.rotation.x=.4;g.add(mo);
+   const lcd=new THREE.Mesh(new THREE.PlaneGeometry(.12,.06),new THREE.MeshStandardMaterial({color:0x2e3a33,roughness:.3,emissive:0x0d140f}));lcd.position.set(0,.842,.43);lcd.rotation.set(.4+Math.PI,0,Math.PI);g.add(lcd)}
+  g.add(cylX(.016,.5,M.black,0,.56,.43));for(const sx of[-1,1])g.add(cylX(.02,.11,M.rubber,sx*.19,.56,.43));
+  // footboard
+  {const fb=rbox(.4,.022,.3,.008,W,0,.3,.36);fb.rotation.x=-.85;g.add(fb);
+   for(const sx of[-1,1]){const fp=rbox(.13,.01,.25,.004,M.rubber,sx*.1,.31,.37);fp.rotation.x=-.85;g.add(fp);const st=rbox(.13,.03,.05,.01,M.black,sx*.1,.33,.33);st.rotation.x=-.85;g.add(st)}}
+  // twin rounded rails with aluminium tracks
+  for(const sx of[-1,1]){g.add(rbox(.05,.1,1.56,.014,W,sx*.075,.29,-.22));g.add(rbox(.026,.008,1.5,.003,AL,sx*.075,.344,-.22))}
+  g.add(rbox(.46,.3,.075,.02,W,0,.15,-1.0));
+  for(const sx of[-1,1])g.add(rbox(.07,.02,.09,.008,M.rubber,sx*.19,.01,-1.0));
+  // seat
+  g.add(rbox(.3,.055,.27,.026,new THREE.MeshStandardMaterial({color:0x111111,roughness:.6}),0,.385,-.2));
+  g.add(rbox(.22,.03,.16,.008,M.black,0,.35,-.2));
   return shade(g);
 }
 function makeBike(){            // Peloton-style: matte black swept frame, front flywheel under a guard, red resistance knob
@@ -576,15 +580,32 @@ function makeBench(){
   g.add(rbox(.28,.075,.84,.032,M.leather,0,.44,.2));
   return shade(g);
 }
-function makeSelectTech(){
-  const g=new THREE.Group();
-  g.add(rbox(.43,.1,.21,.03,M.satin,0,.05,0));
-  for(const s of[-1,1]){
-    for(let i=0;i<7;i++)g.add(rbox(.011,.18-i*.004,.19,.008,i%2?M.black:M.satin,s*(.08+i*.0125),.19,0));
-    g.add(cylX(.05,.02,M.silver,s*.175,.19,0));
-    g.add(cylX(.03,.022,M.black,s*.19,.19,0));
+function makeSelectTech(){        // Bowflex SelectTech 552i style: shaped black tray, stacked plates, red dials
+  const g=new THREE.Group(),RED=new THREE.MeshPhysicalMaterial({color:0xc8102e,roughness:.35,clearcoat:.4,envMapIntensity:.4});
+  const PL=new THREE.MeshStandardMaterial({color:0x2a2b2e,roughness:.32,metalness:.7,envMapIntensity:.45});
+  const BK=new THREE.MeshStandardMaterial({color:0x0d0d0e,roughness:.55,envMapIntensity:.3});
+  // tray with raised ends and printed weight scale
+  g.add(rbox(.45,.045,.23,.02,BK,0,.0225,0));
+  for(const sx of[-1,1]){g.add(rbox(.13,.09,.23,.025,BK,sx*.155,.07,0));g.add(rbox(.12,.006,.2,.003,new THREE.MeshStandardMaterial({color:0x1c1c1e,roughness:.4}),sx*.155,.117,0))}
+  {const[c,x]=cvs(512,64);x.fillStyle='#e8e8e8';x.font='600 30px Inter, Arial';x.textAlign='center';x.textBaseline='middle';
+   [2,4,6,8,10,12,14,16,18,20,22,24].forEach((n,i)=>x.fillText(n,22+i*42.5,32));
+   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
+   for(const sx of[-1,1]){const lb=new THREE.Mesh(new THREE.PlaneGeometry(.12,.015),new THREE.MeshStandardMaterial({map:t,transparent:true}));lb.position.set(sx*.155,.075,.1155);g.add(lb)}}
+  // plate profile: flat base, rounded top
+  const sh=new THREE.Shape();sh.moveTo(-.095,0);sh.lineTo(.095,0);sh.lineTo(.095,.11);sh.absarc(0,.11,.095,0,Math.PI,false);sh.lineTo(-.095,0);
+  const plate=w=>{const ge=new THREE.ExtrudeGeometry(sh,{depth:w,bevelEnabled:true,bevelThickness:.0015,bevelSize:.003,bevelSegments:2,curveSegments:24});ge.rotateY(Math.PI/2);ge.translate(-w/2,0,0);return ge};
+  const pg=plate(.0105),eg=plate(.03);
+  const y0=.055;
+  for(const sx of[-1,1]){
+    for(let i=0;i<8;i++){const m=new THREE.Mesh(pg,i%2?PL:BK);m.position.set(sx*(.078+i*.0125),y0,0);g.add(m)}
+    const end=new THREE.Mesh(eg,BK);end.position.set(sx*.196,y0-.004,0);end.scale.set(1,1.04,1.04);g.add(end);
+    g.add(cylX(.055,.012,RED,sx*.214,y0+.11,0,48));                       // red selector dial
+    g.add(cylX(.045,.016,BK,sx*.218,y0+.11,0,48));
+    g.add(box(.004,.04,.008,new THREE.MeshStandardMaterial({color:0xf2f2f2}),sx*.227,y0+.13,0));
+    g.add(cylX(.03,.012,RED,sx*.068,y0+.11,0,32));                       // red collar where the handle meets the plates
   }
-  g.add(cylX(.018,.12,M.rubber,0,.19,0));
+  g.add(cylX(.017,.13,new THREE.MeshStandardMaterial({color:0x151515,roughness:.85}),0,y0+.11,0,24));
+  for(let i=-2;i<=2;i++)g.add(cylX(.0175,.003,BK,i*.022,y0+.11,0,24));
   return shade(g);
 }
 function hexDB(len,r){
@@ -926,6 +947,7 @@ if(hp.has('bake')){
   for(const mode of['day','dusk']){state.mode=mode;applyMode();
     for(const light of['warm','cool']){state.light=light;applyLight();
       for(const v of Object.keys(VIEWS)){goTo(v,true);renderer.shadowMap.needsUpdate=true;draw();out[`${v}|${mode}|${light}`]=canvas.toDataURL('image/webp',+(hp.get('q')||.82))}}}
+  out.__views=Object.entries(VIEWS).filter(([k])=>k!=='custom').map(([k,v])=>[k,v.n]);
   const pre=document.createElement('pre');pre.id='out';pre.textContent=JSON.stringify(out);document.body.appendChild(pre);
 }
 if(!hp.has('shot')&&!hp.has('bake'))(function frame(now){requestAnimationFrame(frame);if(anim)step(now);controls.update();if(dirty){dirty=false;draw()}})(performance.now());

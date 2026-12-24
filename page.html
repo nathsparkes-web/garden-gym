@@ -126,7 +126,7 @@ main{padding-top:90px}
 <script>
 /* pre-rendered views: key = view|mode|light */
 const IMG=/*IMAGES*/;
-const VIEWS=[['exterior','Exterior'],['northwest','North-west'],['front','Front'],['doors','Through the doors'],['inside','Inside'],['ellip','Elliptical & mirror'],['garden','Towards garden'],['bars','Wall bars'],['darts','Darts & fridge'],['cutaway','Cutaway'],['plan','Plan']];
+const VIEWS=IMG.__views;
 const state={view:'exterior',mode:'day',light:'cool'};
 const A=document.getElementById('imA'),B=document.getElementById('imB');let front=A;
 function show(){
@@ -153,7 +153,7 @@ addEventListener('keydown',e=>{
 });
 mark();show();
 /* warm the browser cache so switching is instant */
-setTimeout(()=>{const keys=Object.keys(IMG);let i=0;(function next(){if(i>=keys.length)return;const im=new Image();im.onload=im.onerror=()=>setTimeout(next,30);im.src=IMG[keys[i++]]})()},600);
+setTimeout(()=>{const keys=Object.keys(IMG).filter(k=>k!=='__views');let i=0;(function next(){if(i>=keys.length)return;const im=new Image();im.onload=im.onerror=()=>setTimeout(next,30);im.src=IMG[keys[i++]]})()},600);
 
 /* ---------------- plan drawing ---------------- */
 const IW=7.062, ID=4.072, T=0.161, EW=IW+2*T, ED=ID+2*T, IH=2.4;
