@@ -481,31 +481,49 @@ function makeRower(){
   g.add(box(.2,.03,.18,M.black,0,.33,-.2));
   return shade(g);
 }
-function makeBike(){            // Peloton-style: swept frame, front flywheel, touchscreen
-  const g=new THREE.Group(),B=M.black;
-  const gloss=new THREE.MeshPhysicalMaterial({color:0x121315,roughness:.3,metalness:.25,clearcoat:.7,clearcoatRoughness:.18,envMapIntensity:.6});
-  for(const z of[-.6,.6]){g.add(rbox(.62,.05,.085,.025,gloss,0,.03,z));for(const s of[-1,1])g.add(cyl(.03,.034,.02,M.rubber,20,s*.27,.008,z))}
-  g.add(ctube([[0,.06,-.58],[0,.2,-.47],[0,.42,-.3],[0,.57,-.17],[0,.5,-.03],[0,.38,.12],[0,.37,.3]],.042,gloss,.8));
-  g.add(ctube([[0,.06,.62],[0,.32,.62],[0,.62,.52],[0,.86,.37],[0,1.0,.28]],.045,gloss,.8));
-  g.add(cylX(.232,.045,M.silver,0,.37,.3,96));
-  g.add(cylX(.2,.05,new THREE.MeshStandardMaterial({color:0x8d9195,roughness:.45,metalness:1}),0,.37,.3,96));
-  g.add(cylX(.06,.1,B,0,.37,.3));g.add(cylX(.025,.12,M.chrome,0,.37,.3));
-  const cr=V(0,.34,.08);g.add(cylX(.055,.15,gloss,cr.x,cr.y,cr.z));
-  for(const s of[-1,1]){const a=s>0?1.0:1.0+Math.PI,pd=V(s*.115,cr.y+Math.sin(a)*.17,cr.z+Math.cos(a)*.17);
-    g.add(beam(V(s*.085,cr.y,cr.z),V(s*.085,pd.y,pd.z),.02,.035,M.silver));
-    g.add(rbox(.09,.022,.115,.008,B,s*.135,pd.y,pd.z));g.add(box(.05,.008,.06,new THREE.MeshStandardMaterial({color:0x777777,roughness:.6}),s*.135,pd.y+.014,pd.z))}
-  g.add(tube(V(0,.57,-.17),V(0,.86,-.3),.022,M.silver));
-  g.add(box(.04,.025,.16,M.silver,0,.875,-.31));
+function makeBike(){            // Peloton-style: matte black swept frame, front flywheel under a guard, red resistance knob
+  const g=new THREE.Group();
+  const F=new THREE.MeshPhysicalMaterial({color:0x0a0a0b,roughness:.55,metalness:.15,clearcoat:.3,clearcoatRoughness:.45,envMapIntensity:.4});
+  const D=new THREE.MeshStandardMaterial({color:0x080809,roughness:.7,metalness:.1,envMapIntensity:.3});
+  const RED=new THREE.MeshPhysicalMaterial({color:0xc4161c,roughness:.35,clearcoat:.5,envMapIntensity:.5});
+  for(const z of[-.6,.62]){g.add(rbox(.6,.05,.09,.025,F,0,.03,z));for(const s of[-1,1])g.add(cyl(.028,.032,.02,M.rubber,20,s*.26,.008,z))}
+  const BB=[0,.3,0];
+  g.add(ctube([[0,.07,-.58],[0,.14,-.4],[0,.24,-.18],BB],.046,F,.75));            // rear spine
+  g.add(ctube([BB,[0,.48,-.1],[0,.7,-.2]],.04,F,.75));                             // seat tube
+  g.add(ctube([BB,[0,.42,.1],[0,.62,.2],[0,.82,.27]],.047,F,.75));                 // front arch to head
+  g.add(ctube([[0,.62,.2],[0,.5,.42],[0,.32,.5],[0,.07,.6]],.038,F,.75));          // fork to front foot
+  const FW=V(0,.33,.36);
+  g.add(cylX(.22,.055,D,FW.x,FW.y,FW.z,96));
+  g.add(cylX(.2,.06,new THREE.MeshStandardMaterial({color:0x232325,roughness:.35,metalness:.6}),FW.x,FW.y,FW.z,96));
+  g.add(cylX(.05,.07,F,FW.x,FW.y,FW.z));
+  const gd=new THREE.Mesh(new THREE.CylinderGeometry(.24,.24,.085,64,1,false,0,Math.PI*1.1),F);gd.rotation.z=Math.PI/2;gd.position.copy(FW);g.add(shade(gd));
+  g.add(cylX(.055,.15,F,0,.3,0));
+  for(const s of[-1,1]){const a=s>0?.9:.9+Math.PI,pd=V(s*.115,.3+Math.sin(a)*.17,Math.cos(a)*.17);
+    g.add(beam(V(s*.085,.3,0),V(s*.085,pd.y,pd.z),.022,.035,D));
+    g.add(rbox(.09,.024,.115,.008,D,s*.135,pd.y,pd.z));}
+  g.add(tube(V(0,.7,-.2),V(0,.9,-.28),.021,D));
+  {const cl=cyl(.032,.032,.05,F,24,0,.71,-.2);cl.rotation.x=.36;g.add(cl)}
+  g.add(box(.04,.025,.16,D,0,.905,-.3));
   const sh=new THREE.Shape();sh.moveTo(0,.14);sh.bezierCurveTo(.028,.12,.028,.03,.075,-.05);sh.bezierCurveTo(.095,-.1,.07,-.14,0,-.14);sh.bezierCurveTo(-.07,-.14,-.095,-.1,-.075,-.05);sh.bezierCurveTo(-.028,.03,-.028,.12,0,.14);
   const sg=new THREE.ExtrudeGeometry(sh,{depth:.03,bevelEnabled:true,bevelThickness:.018,bevelSize:.014,bevelSegments:5,curveSegments:32});sg.rotateX(Math.PI/2);
-  const sad=new THREE.Mesh(sg,new THREE.MeshStandardMaterial({color:0x151515,roughness:.55}));sad.position.set(0,.94,-.32);g.add(shade(sad));
-  g.add(ctube([[-.235,.99,.45],[-.25,1.03,.34],[-.16,1.05,.275],[0,1.05,.255],[.16,1.05,.275],[.25,1.03,.34],[.235,.99,.45]],.016,B));
-  g.add(ctube([[-.1,1.05,.26],[-.11,1.06,.36],[-.05,1.065,.4],[.05,1.065,.4],[.11,1.06,.36],[.1,1.05,.26]],.013,B));
-  const knob=cyl(.024,.026,.045,new THREE.MeshStandardMaterial({color:0xa8231c,roughness:.35}),24,0,.9,.36);knob.rotation.x=.55;g.add(knob);
-  g.add(ctube([[0,1.0,.28],[0,1.12,.29],[0,1.2,.33]],.02,B));
-  const scr=new THREE.Group();scr.position.set(0,1.32,.36);scr.rotation.x=.2;
-  scr.add(rbox(.57,.35,.016,.008,M.silver,0,0,0));scr.add(rbox(.562,.342,.032,.014,B,0,0,.002));
-  const face=new THREE.Mesh(new THREE.PlaneGeometry(.53,.31),M.screen);face.position.z=-.0155;face.rotation.y=Math.PI;scr.add(face);
+  const sad=new THREE.Mesh(sg,new THREE.MeshStandardMaterial({color:0x0b0b0b,roughness:.6,envMapIntensity:.3}));sad.position.set(0,.965,-.31);g.add(shade(sad));
+  for(const s of[-1,1])g.add(rbox(.05,.09,.04,.01,D,s*.07,.86,-.45));                 // weight holders behind the saddle
+  g.add(box(.18,.025,.03,D,0,.86,-.43));
+  g.add(ctube([[0,.82,.27],[0,.95,.275],[0,1.02,.29]],.035,F,.85));                // stem
+  const kn=new THREE.Group();kn.position.set(0,.85,.2);kn.rotation.x=-.9;            // red resistance knob, angled up towards the rider
+  kn.add(cyl(.02,.02,.06,F,20,0,.0,0));kn.add(cyl(.034,.034,.05,RED,32,0,.05,0));kn.add(cyl(.03,.034,.012,RED,32,0,.081,0));
+  g.add(shade(kn));
+  g.add(ctube([[-.22,1.03,.31],[-.1,1.04,.32],[.1,1.04,.32],[.22,1.03,.31]],.016,D));   // front crossbar
+  for(const s of[-1,1]){
+    g.add(ctube([[s*.22,1.03,.31],[s*.255,1.03,.24],[s*.245,1.035,.12],[s*.225,1.07,.04],[s*.2,1.15,.015]],.016,D));  // horns sweep back to the rider, tips up
+    g.add(ctube([[s*.085,1.04,.32],[s*.09,1.04,.2],[s*.09,1.06,.13]],.014,D));                                  // inner grips
+  }
+  g.add(ctube([[0,1.02,.29],[0,1.04,.32]],.025,F));
+  g.add(ctube([[0,1.04,.32],[0,1.15,.335],[0,1.23,.34]],.02,F));
+  const scr=new THREE.Group();scr.position.set(0,1.37,.36);scr.rotation.x=.15;
+  scr.add(rbox(.56,.35,.035,.014,D,0,0,0));
+  const face=new THREE.Mesh(new THREE.PlaneGeometry(.52,.31),M.screen);face.position.z=-.0185;face.rotation.y=Math.PI;scr.add(face);
+  scr.add(cylZ(.06,.006,new THREE.MeshStandardMaterial({color:0x2a2a2a,roughness:.8}),0,0,.019,32));
   g.add(shade(scr));
   return shade(g);
 }
@@ -887,6 +905,7 @@ addEventListener('resize',resize);
 const hp=new URLSearchParams(location.hash.slice(1));
 if(hp.get('mode'))state.mode=hp.get('mode');if(hp.get('light'))state.light=hp.get('light');
 mark('tod','m',state.mode);mark('ltemp','l',state.light);
+if(hp.get('cam')){const c=hp.get('cam').split(',').map(Number);VIEWS.custom={n:'Custom',p:c.slice(0,3),t:c.slice(3,6),fov:c[6]||40,ex:1.45,ao:true}}
 const startView=hp.get('view')||'exterior';mark('views','v',startView);
 resize();setupComposer();applyMode();applyLight();goTo(startView,true);
 draw();
