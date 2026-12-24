@@ -7,7 +7,7 @@ CH='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 Q=sys.argv[1] if len(sys.argv)>1 else '0.8'
 with tempfile.TemporaryDirectory() as ud:
     dom=subprocess.run([CH,'--headless=new',f'--user-data-dir={ud}','--use-angle=metal','--ignore-gpu-blocklist',
-        '--window-size=1920,1080','--hide-scrollbars','--virtual-time-budget=300000','--dump-dom',
+        '--window-size=2560,1440','--hide-scrollbars','--virtual-time-budget=300000','--dump-dom',
         f'file://{HERE}/scene.html#bake=1&q={Q}'],capture_output=True,text=True,timeout=600).stdout
 m=re.search(r'<pre id="out">(.*?)</pre>',dom,re.S)
 if not m: sys.exit('bake failed: no output from scene.html')
