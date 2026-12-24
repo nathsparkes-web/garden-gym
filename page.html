@@ -235,7 +235,7 @@ function planSVG(){
   s+=tag('08',800,PY(Wb.z));
   const Mt=LAY.mats;s+=`<circle class="f" cx="${PX(Mt.x)}" cy="${PY(Mt.z)}" r="190"/>`;for(const[a,b]of[[-65,-50],[70,-40],[-20,75],[60,70]])s+=`<circle class="thin" cx="${PX(Mt.x)+a}" cy="${PY(Mt.z)+b}" r="56"/>`;
   s+=tag('09',PX(Mt.x)+330,PY(Mt.z)-60);
-  s+=`<rect fill="#161616" x="${iw-40}" y="${lz-226}" width="40" height="452"/>`;
+  s+=`<rect fill="#161616" x="${iw-30}" y="${lz-360}" width="30" height="720"/><circle cx="${iw-60}" cy="${lz}" r="226" fill="none" stroke="#161616" stroke-width="1"/>`;
   s+=tag('10',iw-260,lz-560);
   s+=`<line class="acc" x1="${oc}" y1="${lz-300}" x2="${oc}" y2="${lz+300}" style="stroke-width:3"/><text class="acc-t" x="${oc}" y="${lz+410}" text-anchor="middle">OCHE</text>`;
   s+=`<line class="dl" x1="${oc}" y1="${lz-150}" x2="${iw-40}" y2="${lz-150}" style="stroke:#b4532f"/><text class="acc-t" x="${(oc+iw)/2}" y="${lz-200}" text-anchor="middle">${mm(OCHE)}</text>`;
@@ -262,7 +262,7 @@ function planSVG(){
 }
 
 document.getElementById('plan').innerHTML=planSVG();
-const SCHED=[['01','Water rower','Walnut · 2110 × 560'],['02','Exercise bike','Peloton Bike · 1350 × 600'],['03','Elliptical','NordicTrack-style · 1750 × 650'],['04','Adjustable bench','Brown leather · 1280 × 300 · across the room'],['05','Adjustable dumbbells','Bowflex SelectTech 552i · pair'],['06','Dumbbell tree','Peloton dumbbells'],['07','Mirror','1340 × 1800 · south wall, back right'],['08','Wall bars','NalaMoves Combo · 2300 × 700 · white'],['09','Yoga mats','Upright in basket'],['10','Dartboard','South wall · centre 1730 high'],['11','Mini fridge','Glass door · waters & beers']];
+const SCHED=[['01','Water rower','Walnut · 2110 × 560'],['02','Exercise bike','Peloton Bike · 1350 × 600'],['03','Elliptical','NordicTrack-style · 1750 × 650'],['04','Adjustable bench','Brown leather · 1280 × 300 · across the room'],['05','Adjustable dumbbells','Bowflex SelectTech 552i · pair'],['06','Dumbbell tree','Peloton dumbbells'],['07','Mirror','1340 × 1800 · south wall, back right'],['08','Wall bars','NalaMoves Combo · 2300 × 700 · white'],['09','Yoga mats','Upright in basket'],['10','Dartboard','Winmau-style · 720 × 1200 surround · centre 1730 high'],['11','Mini fridge','Glass door · waters & beers']];
 document.getElementById('sched').innerHTML=SCHED.map(([k,a,b])=>`<li><span class="k">${k}</span><span>${a}</span><span class="d">${b}</span></li>`).join('');
 </script>
 </body>
